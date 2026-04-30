@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>All About Timur</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  background: linear-gradient(135deg, #0b1020, #1a1f3a);
+  color: #e6f1ff;
+}
+
+header {
+  background: linear-gradient(90deg, #00c2ff, #7b61ff, #00e676);
+  padding: 30px;
+  text-align: center;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 20px;
+  gap: 20px;
+}
+
+/* MENU RESTORED */
+nav {
+  flex: 1;
+  min-width: 220px;
+  padding: 20px;
+  background: rgba(20, 26, 48, 0.95);
+  border: 2px solid #00c2ff;
+  border-radius: 18px;
+}
+
+nav a {
+  display: block;
+  color: #e6f1ff;
+  text-decoration: none;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 12px;
+  background: rgba(123, 97, 255, 0.15);
+}
+
+main {
+  flex: 3;
+  min-width: 300px;
+}
+
+.form-box, .post {
+  background: rgba(20, 26, 48, 0.95);
+  border: 2px solid #00c2ff;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+input, textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border: 2px solid #00c2ff;
+  border-radius: 12px;
+  background: #0f1730;
+  color: white;
+}
+
+/* make comment box bigger */
+textarea.comment-input-box {
+  min-height: 80px;
+  resize: vertical;
+}
+
+button {
+  background: linear-gradient(90deg, #00c2ff, #7b61ff);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.date { color: #8fb3ff; font-size: 0.9rem; }
+
+.like-btn {
+  margin-top: 10px;
+  padding: 8px 12px;
+  width: auto;
+  border-radius: 10px;
+  background: rgba(0, 194, 255, 0.15);
+  border: 1px solid #00c2ff;
+  cursor: pointer;
+}
+
+.comment-box {
+  margin-top: 15px;
+  border-top: 1px solid rgba(0, 194, 255, 0.3);
+  padding-top: 10px;
+}
+
+.comment {
+  background: rgba(123, 97, 255, 0.15);
+  padding: 8px;
+  margin-top: 6px;
+  border-radius: 10px;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.small-btn {
+  width: 100%;
+  padding: 10px;
+  font-size: 0.9rem;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎮 All About Timur 🎮</h1>
+  <p>Gaming blog, stories, and fun moments</p>
+</header>
+
+<div class="container">
+
+<nav>
+  <h2>🕹 Menu</h2>
+  <a href="#about">👦 About Me</a>
+  <a href="#postsContainer">📝 Posts</a>
+  <a href="#hobbies">⚽ Hobbies</a>
+  <a href="#photos">📸 Photos</a>
+  <a href="#contact">📩 Contact</a>
+</nav>
+
+<main>
+
+<div class="form-box">
+  <h2>➕ New Post</h2>
+  <input id="postTitle" placeholder="Title">
+  <textarea id="postContent" placeholder="Write your post..."></textarea>
+  <button onclick="addPost()">Publish</button>
+</div>
+
+<div id="postsContainer"></div>
+
+</main>
+</div>
+
+<script>
+(function () {
+
+let container = document.getElementById('postsContainer');
+let title = document.getElementById('postTitle');
+let content = document.getElementById('postContent');
+
+function save(){
+  localStorage.setItem('timur_blog_v2', container.innerHTML);
+}
+
+function load(){
+  let data = localStorage.getItem('timur_blog_v2');
+  if(data) container.innerHTML = data;
+}
+
+window.addPost = function(){
+
+  if(!title.value || !content.value) return;
+
+  let id = Date.now();
+
+  let post = document.createElement('div');
+  post.className = 'post';
+
+  post.innerHTML = `
+    <h3>✨ ${title.value}</h3>
+    <p class="date">${new Date().toLocaleDateString()}</p>
+    <p>${content.value}</p>
+
+    <button class="like-btn" onclick="like(this)">❤️ Like <span>0</span></button>
+
+    <div class="comment-box">
+      <strong>💬 Comments</strong>
+
+      <textarea id="c-${id}" class="comment-input-box" placeholder="Write a comment..."></textarea>
+
+      <div class="comment-actions">
+        <button class="small-btn" onclick="addComment(${id})">Send</button>
+        <button class="small-btn" onclick="addDemo(${id})">✨ Demo comments</button>
+      </div>
+
+      <div id="comments-${id}"></div>
+    </div>
+  `;
+
+  container.prepend(post);
+
+  title.value = '';
+  content.value = '';
+
+  save();
+};
+
+window.like = function(btn){
+  let s = btn.querySelector('span');
+  s.textContent = parseInt(s.textContent)+1;
+  save();
+};
+
+/* REAL comments only */
+window.addComment = function(id){
+  let input = document.getElementById('c-'+id);
+  let box = document.getElementById('comments-'+id);
+
+  if(!input.value.trim()) return;
+
+  let div = document.createElement('div');
+  div.className = 'comment';
+  div.textContent = input.value;
+
+  box.appendChild(div);
+  input.value = '';
+
+  save();
+};
+
+/* NOT fake bots - only optional demo button */
+window.addDemo = function(id){
+  let box = document.getElementById('comments-'+id);
+
+  let demos = [
+    "Nice post! 🔥",
+    "Cool story! 😎",
+    "Love this 💯",
+    "Keep going! 🚀"
+  ];
+
+  demos.forEach(t=>{
+    let d = document.createElement('div');
+    d.className = 'comment';
+    d.textContent = "[DEMO] " + t;
+    box.appendChild(d);
+  });
+
+  save();
+};
+
+load();
+
+})();
+</script>
+
+</body>
+</html>
